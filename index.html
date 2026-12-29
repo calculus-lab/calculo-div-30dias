@@ -3,14 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reto 30 Días - Cálculo DIV (Fing UdelaR)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css
+  <title>Reto 30 Días - Cálculo DIV (CalCUluS)</title>
+ <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href=" + https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script src="preguntas.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+  <div class="max-w-3xl mx-auto p-4 sm:p-6">
     <header class="text-center mb-6 border-b border-slate-700 pb-4">
-      <span class="bg-indigo-600 text-xs font-bold tracking-wider px-3 py-1 rounded-full">CalCUluS - taller de matemática</span>
+      <span class="bg-indigo-600 text-white text-xs font-bold tracking-wider px-3 py-1 rounded-full">CalCUluS - taller de matemática</span>
       <h1 class="text-2xl sm:text-3xl font-extrabold mt-2 text-white">Reto 30 Días: Cálculo DIV</h1>
       <p class="text-slate-400 text-sm mt-1">Practica a diario, mide tu nivel y escala posiciones hacia la exoneración</p>
       <p class="text-xs text-indigo-300 mt-2">
@@ -19,7 +23,7 @@
     </header>
 
     <section id="login-section" class="bg-slate-800 p-6 rounded-xl shadow-lg border border-slate-700 max-w-md mx-auto">
-      <h2 class="text-lg font-bold mb-2">Ingresa al desafío</h2>
+      <h2 class="text-lg font-bold mb-2 text-white">Ingresa al desafío</h2>
       <p class="text-slate-400 text-sm mb-4">Usa siempre el mismo apodo o nombre para acumular tus puntos y mantener tu categoría.</p>
       <input type="text" id="username-input" placeholder="Tu nombre o apodo (ej. MateFing26)" class="w-full p-3 rounded-lg bg-slate-900 border border-slate-600 text-white focus:outline-none focus:border-indigo-500 mb-4" />
       <button id="start-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-lg transition">Comenzar / Ver mi estado</button>
@@ -35,13 +39,14 @@
           </div>
           <div class="text-right">
             <p class="text-xs text-slate-400">Categoría Actual</p>
-            <span id="display-category" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-700">Calculando...</span>
+            <span id="display-category" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-700 text-white">Calculando...</span>
           </div>
           <div class="text-right">
             <p class="text-xs text-slate-400">Puntaje Total</p>
             <p id="display-points" class="font-bold text-lg text-amber-400">0 pts</p>
           </div>
         </div>
+
         <div class="mt-4">
           <div class="flex justify-between text-xs mb-1">
             <span class="text-slate-300 font-medium">Progreso del temario (30 días)</span>
@@ -90,19 +95,17 @@
     </main>
   </div>
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy } from "https://gstatic.com";
 
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyBlcxXGc2Ey5NPp3jI64U7pGz_mDN54aIA",
-  authDomain: "calculo-div-30dias.firebaseapp.com",
-  projectId: "calculo-div-30dias",
-  storageBucket: "calculo-div-30dias.firebasestorage.app",
-  messagingSenderId: "428911566918",
-  appId: "1:428911566918:web:12fe832e2fbe292a216a47",
-  measurementId: "G-TXQEQXDFSY"
-};
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "TU_https://firebaseapp.com",
+      projectId: "TU_PROYECTO",
+      storageBucket: "TU_PROYECTO.firebasestorage.app",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -158,6 +161,7 @@ const firebaseConfig = {
         document.getElementById("app-section").classList.remove("hidden");
         initApp();
       } catch (e) {
+        console.error(e);
         errEl.textContent = "Error de conexión: verifica tu firebaseConfig.";
         errEl.classList.remove("hidden");
         btn.disabled = false;
@@ -190,7 +194,6 @@ const firebaseConfig = {
       document.getElementById("progress-text").textContent = pct + "% (" + n + "/" + TOTAL_DIAS_RETO + " temas)";
       document.getElementById("progress-bar").style.width = pct + "%";
     }
-
     function cargarQuiz(dia) {
       const quiz = BANCO_QUIZZES.find(q => q.dia === dia);
       document.getElementById("result-box").classList.add("hidden");
@@ -212,7 +215,14 @@ const firebaseConfig = {
 
         const header = document.createElement("div");
         header.className = "flex justify-between items-center mb-2";
-        header.innerHTML = '<span class="text-xs font-bold uppercase text-indigo-400">Ejercicio ' + (i + 1) + '</span><span class="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300">' + p.nivel + '</span>';
+        const spanEj = document.createElement("span");
+        spanEj.className = "text-xs font-bold uppercase text-indigo-400";
+        spanEj.textContent = "Ejercicio " + (i + 1);
+        const spanNiv = document.createElement("span");
+        spanNiv.className = "text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300";
+        spanNiv.textContent = p.nivel;
+        header.appendChild(spanEj);
+        header.appendChild(spanNiv);
         card.appendChild(header);
 
         const enun = document.createElement("p");
@@ -299,7 +309,7 @@ const firebaseConfig = {
       renderMath();
     }
 
-        async function actualizarRanking() {
+    async function actualizarRanking() {
       try {
         const snap = await getDocs(query(collection(db, "estudiantes"), orderBy("puntos", "desc")));
         const lista = [];
@@ -345,4 +355,3 @@ const firebaseConfig = {
   </script>
 </body>
 </html>
-
