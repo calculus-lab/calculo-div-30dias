@@ -6,16 +6,16 @@
   <title>Reto 30 Días - Cálculo DIV (Fing UdelaR)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script src="preguntas.js"></script>
-</head>
-<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-3xl mx-auto p-4 sm:p-6">
     <header class="text-center mb-6 border-b border-slate-700 pb-4">
-      <span class="bg-indigo-600 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">Fing - UdelaR</span>
+      <span class="bg-indigo-600 text-xs font-bold tracking-wider px-3 py-1 rounded-full">CalCUluS - taller de matemática</span>
       <h1 class="text-2xl sm:text-3xl font-extrabold mt-2 text-white">Reto 30 Días: Cálculo DIV</h1>
       <p class="text-slate-400 text-sm mt-1">Practica a diario, mide tu nivel y escala posiciones hacia la exoneración</p>
+      <p class="text-xs text-indigo-300 mt-2">
+        Web y consultas: <a href="https://calculus.edu.uy" target="_blank" class="underline hover:text-white">calculus.edu.uy</a> · Prof. Enrique Domínguez
+      </p>
     </header>
 
     <section id="login-section" class="bg-slate-800 p-6 rounded-xl shadow-lg border border-slate-700 max-w-md mx-auto">
@@ -299,45 +299,50 @@ const firebaseConfig = {
       renderMath();
     }
 
-    async function actualizarRanking() {
-      const snap = await getDocs(query(collection(db, "estudiantes"), orderBy("puntos", "desc")));
-      const lista = [];
-      snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
-      const tbody = document.getElementById("leaderboard-body");
-      tbody.innerHTML = "";
+        async function actualizarRanking() {
+      try {
+        const snap = await getDocs(query(collection(db, "estudiantes"), orderBy("puntos", "desc")));
+        const lista = [];
+        snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+        const tbody = document.getElementById("leaderboard-body");
+        tbody.innerHTML = "";
 
-      lista.forEach((est, idx) => {
-        const cat = calcularCategoria(idx, lista.length, est.puntos);
-        if (est.id === currentUser) {
-          const b = document.getElementById("display-category");
-          b.textContent = cat.nombre;
-          b.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold " + cat.color;
-        }
-        const tr = document.createElement("tr");
-        if (est.id === currentUser) tr.className = "bg-indigo-950/50 font-bold";
+        lista.forEach((est, idx) => {
+          const cat = calcularCategoria(idx, lista.length, est.puntos);
+          if (est.id === currentUser) {
+            const b = document.getElementById("display-category");
+            b.textContent = cat.nombre;
+            b.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold " + cat.color;
+          }
+          const tr = document.createElement("tr");
+          if (est.id === currentUser) tr.className = "bg-indigo-950/50 font-bold";
 
-        const tdPos = tr.insertCell();
-        tdPos.className = "py-2.5 px-2 text-slate-400";
-        tdPos.textContent = idx + 1;
+          const tdPos = tr.insertCell();
+          tdPos.className = "py-2.5 px-2 text-slate-400";
+          tdPos.textContent = idx + 1;
 
-        const tdNom = tr.insertCell();
-        tdNom.className = "py-2.5 px-2 text-white";
-        tdNom.textContent = est.nombre + (est.id === currentUser ? " (Tú)" : "");
+          const tdNom = tr.insertCell();
+          tdNom.className = "py-2.5 px-2 text-white";
+          tdNom.textContent = est.nombre + (est.id === currentUser ? " (Tú)" : "");
 
-        const tdCat = tr.insertCell();
-        tdCat.className = "py-2.5 px-2";
-        const badge = document.createElement("span");
-        badge.className = "px-2 py-0.5 rounded-full text-xs font-bold " + cat.color;
-        badge.textContent = cat.nombre;
-        tdCat.appendChild(badge);
+          const tdCat = tr.insertCell();
+          tdCat.className = "py-2.5 px-2";
+          const badge = document.createElement("span");
+          badge.className = "px-2 py-0.5 rounded-full text-xs font-bold " + cat.color;
+          badge.textContent = cat.nombre;
+          tdCat.appendChild(badge);
 
-        const tdPts = tr.insertCell();
-        tdPts.className = "py-2.5 px-2 text-right text-amber-400 font-semibold";
-        tdPts.textContent = est.puntos;
+          const tdPts = tr.insertCell();
+          tdPts.className = "py-2.5 px-2 text-right text-amber-400 font-semibold";
+          tdPts.textContent = est.puntos;
 
-        tbody.appendChild(tr);
-      });
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error("Error cargando ranking:", err);
+      }
     }
   </script>
 </body>
 </html>
+
