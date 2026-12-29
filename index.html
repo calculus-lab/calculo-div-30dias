@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reto 30 Días - Cálculo DIV (Fing UdelaR)</title>
-  <script src="https://tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://jsdelivr.net">
-  <script defer src="https://jsdelivr.net"></script>
-  <script defer src="https://jsdelivr.net"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script src="preguntas.js"></script>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
@@ -90,17 +90,19 @@
     </main>
   </div>
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy } from "https://gstatic.com";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "TU_API_KEY",
-      authDomain: "TU_https://firebaseapp.com",
-      projectId: "TU_PROYECTO",
-      storageBucket: "TU_PROYECTO.firebasestorage.app",
-      messagingSenderId: "TU_SENDER_ID",
-      appId: "TU_APP_ID"
-    };
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBlcxXGc2Ey5NPp3jI64U7pGz_mDN54aIA",
+  authDomain: "calculo-div-30dias.firebaseapp.com",
+  projectId: "calculo-div-30dias",
+  storageBucket: "calculo-div-30dias.firebasestorage.app",
+  messagingSenderId: "428911566918",
+  appId: "1:428911566918:web:12fe832e2fbe292a216a47",
+  measurementId: "G-TXQEQXDFSY"
+};
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
