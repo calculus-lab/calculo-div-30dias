@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reto 30 Días - Cálculo DIV (Fing UdelaR)</title>
+  <script src="https://tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://jsdelivr.net">
+  <script defer src="https://jsdelivr.net"></script>
+  <script defer src="https://jsdelivr.net"></script>
+  <script src="preguntas.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-3xl mx-auto p-4 sm:p-6">
+    <header class="text-center mb-6 border-b border-slate-700 pb-4">
+      <span class="bg-indigo-600 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">Fing - UdelaR</span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold mt-2 text-white">Reto 30 Días: Cálculo DIV</h1>
+      <p class="text-slate-400 text-sm mt-1">Practica a diario, mide tu nivel y escala posiciones hacia la exoneración</p>
+    </header>
+
+    <section id="login-section" class="bg-slate-800 p-6 rounded-xl shadow-lg border border-slate-700 max-w-md mx-auto">
+      <h2 class="text-lg font-bold mb-2">Ingresa al desafío</h2>
+      <p class="text-slate-400 text-sm mb-4">Usa siempre el mismo apodo o nombre para acumular tus puntos y mantener tu categoría.</p>
+      <input type="text" id="username-input" placeholder="Tu nombre o apodo (ej. MateFing26)" class="w-full p-3 rounded-lg bg-slate-900 border border-slate-600 text-white focus:outline-none focus:border-indigo-500 mb-4" />
+      <button id="start-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-lg transition">Comenzar / Ver mi estado</button>
+      <p id="login-error" class="text-rose-400 text-xs mt-2 hidden"></p>
+    </section>
+
+    <main id="app-section" class="hidden space-y-6">
+      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <div>
+            <p class="text-xs text-slate-400">Estudiante</p>
+            <p id="display-username" class="font-bold text-lg text-white"></p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-400">Categoría Actual</p>
+            <span id="display-category" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-slate-700">Calculando...</span>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-400">Puntaje Total</p>
+            <p id="display-points" class="font-bold text-lg text-amber-400">0 pts</p>
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-slate-300 font-medium">Progreso del temario (30 días)</span>
+            <span id="progress-text" class="text-indigo-400 font-bold">0% (0/30 temas)</span>
+          </div>
+          <div class="w-full bg-slate-900 rounded-full h-3 overflow-hidden border border-slate-700">
+            <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <label for="day-selector" class="font-bold text-sm text-slate-300">Selecciona el día a practicar:</label>
+          <select id="day-selector" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"></select>
+        </div>
+        <div id="tip-box" class="bg-indigo-950/60 border-l-4 border-indigo-500 p-3 rounded text-sm text-indigo-200"></div>
+      </div>
+
+      <div id="quiz-container" class="bg-slate-800 p-6 rounded-xl border border-slate-700 space-y-5"></div>
+
+      <div id="result-box" class="hidden bg-slate-800 p-6 rounded-xl border border-emerald-600/50 text-center space-y-3">
+        <h3 class="text-xl font-bold text-white" id="result-score"></h3>
+        <p class="text-sm px-4 py-2 rounded-lg inline-block font-medium" id="result-diagnosis"></p>
+      </div>
+
+      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-bold text-lg text-white">Tabla de Posiciones y Categorías</h3>
+          <span class="text-xs text-slate-400">En vivo</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs uppercase text-slate-400 border-b border-slate-700">
+              <tr>
+                <th class="py-2 px-2">#</th>
+                <th class="py-2 px-2">Estudiante</th>
+                <th class="py-2 px-2">Categoría</th>
+                <th class="py-2 px-2 text-right">Puntos</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body" class="divide-y divide-slate-700/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, orderBy } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "TU_https://firebaseapp.com",
+      projectId: "TU_PROYECTO",
+      storageBucket: "TU_PROYECTO.firebasestorage.app",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let currentUser = null;
+    let userData = { nombre: "", puntos: 0, diasCompletados: [] };
+
+    function renderMath() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ]
+        });
+      }
+    }
+
+    function calcularCategoria(pos, total, puntos) {
+      if (puntos === 0) return { nombre: "Inicial", color: "bg-slate-600 text-slate-100" };
+      if (total <= 1) return { nombre: "En Carrera", color: "bg-sky-600 text-white" };
+      const p = (total - pos) / total;
+      if (p >= 0.80) return { nombre: "Exonerado", color: "bg-emerald-600 text-white" };
+      if (p >= 0.50) return { nombre: "Nivel Examen", color: "bg-indigo-600 text-white" };
+      if (p >= 0.20) return { nombre: "En Carrera", color: "bg-sky-600 text-white" };
+      return { nombre: "Inicial", color: "bg-amber-600 text-white" };
+    }
+
+    document.getElementById("start-btn").addEventListener("click", async () => {
+      const rawName = document.getElementById("username-input").value.trim();
+      const errEl = document.getElementById("login-error");
+      if (rawName.length < 3) {
+        errEl.textContent = "Ingresa un nombre de al menos 3 caracteres.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      const btn = document.getElementById("start-btn");
+      btn.disabled = true;
+      btn.textContent = "Conectando...";
+
+      try {
+        const userId = rawName.toLowerCase().replace(/[^a-z0-9]/g, "_");
+        const userRef = doc(db, "estudiantes", userId);
+        const snap = await getDoc(userRef);
+        if (snap.exists()) {
+          userData = snap.data();
+        } else {
+          userData = { nombre: rawName, puntos: 0, diasCompletados: [] };
+          await setDoc(userRef, userData);
+        }
+        currentUser = userId;
+        document.getElementById("login-section").classList.add("hidden");
+        document.getElementById("app-section").classList.remove("hidden");
+        initApp();
+      } catch (e) {
+        errEl.textContent = "Error de conexión: verifica tu firebaseConfig.";
+        errEl.classList.remove("hidden");
+        btn.disabled = false;
+        btn.textContent = "Comenzar / Ver mi estado";
+      }
+    });
+
+    async function initApp() {
+      document.getElementById("display-username").textContent = userData.nombre;
+      actualizarProgreso();
+      const sel = document.getElementById("day-selector");
+      sel.innerHTML = "";
+      BANCO_QUIZZES.forEach(q => {
+        const opt = document.createElement("option");
+        opt.value = q.dia;
+        opt.textContent = "Día " + q.dia + ": " + q.titulo + (userData.diasCompletados.includes(q.dia) ? " ✓" : "");
+        sel.appendChild(opt);
+      });
+      const ultimo = BANCO_QUIZZES[BANCO_QUIZZES.length - 1].dia;
+      sel.value = ultimo;
+      cargarQuiz(ultimo);
+      sel.addEventListener("change", e => cargarQuiz(Number(e.target.value)));
+      await actualizarRanking();
+    }
+
+    function actualizarProgreso() {
+      const n = userData.diasCompletados.length;
+      const pct = Math.min(100, Math.round((n / TOTAL_DIAS_RETO) * 1000) / 10);
+      document.getElementById("display-points").textContent = userData.puntos + " pts";
+      document.getElementById("progress-text").textContent = pct + "% (" + n + "/" + TOTAL_DIAS_RETO + " temas)";
+      document.getElementById("progress-bar").style.width = pct + "%";
+    }
+
+    function cargarQuiz(dia) {
+      const quiz = BANCO_QUIZZES.find(q => q.dia === dia);
+      document.getElementById("result-box").classList.add("hidden");
+      document.getElementById("tip-box").textContent = "💡 Tip del Día (" + quiz.bloque + "): " + quiz.tipDelDia;
+      const cont = document.getElementById("quiz-container");
+      const hecho = userData.diasCompletados.includes(dia);
+      cont.innerHTML = "";
+
+      if (hecho) {
+        const aviso = document.createElement("div");
+        aviso.className = "p-3 bg-emerald-950/60 border border-emerald-700 rounded-lg text-emerald-300 text-sm";
+        aviso.textContent = "Ya completaste este día. Puedes repasar sin modificar tu puntaje.";
+        cont.appendChild(aviso);
+      }
+
+      quiz.preguntas.forEach((p, i) => {
+        const card = document.createElement("div");
+        card.className = "border-b border-slate-700 pb-5 last:border-none last:pb-0";
+
+        const header = document.createElement("div");
+        header.className = "flex justify-between items-center mb-2";
+        header.innerHTML = '<span class="text-xs font-bold uppercase text-indigo-400">Ejercicio ' + (i + 1) + '</span><span class="text-xs bg-slate-700 px-2 py-0.5 rounded text-slate-300">' + p.nivel + '</span>';
+        card.appendChild(header);
+
+        const enun = document.createElement("p");
+        enun.className = "text-base text-white mb-3";
+        enun.textContent = p.enunciado;
+        card.appendChild(enun);
+
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2";
+        p.opciones.forEach((op, j) => {
+          const lbl = document.createElement("label");
+          lbl.className = "flex items-center gap-2 p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-indigo-500 cursor-pointer transition";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "preg-" + i;
+          radio.value = j;
+          radio.className = "accent-indigo-500";
+          const span = document.createElement("span");
+          span.textContent = op;
+          lbl.appendChild(radio);
+          lbl.appendChild(span);
+          grid.appendChild(lbl);
+        });
+        card.appendChild(grid);
+
+        const exp = document.createElement("div");
+        exp.id = "exp-" + i;
+        exp.className = "hidden mt-3 p-3 rounded-lg text-sm bg-slate-900 border border-slate-600 text-slate-300";
+        card.appendChild(exp);
+
+        cont.appendChild(card);
+      });
+
+      const btn = document.createElement("button");
+      btn.textContent = hecho ? "Revisar respuestas (Modo Práctica)" : "Enviar respuestas y sumar puntos";
+      btn.className = "w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-lg transition mt-4";
+      btn.addEventListener("click", () => evaluar(quiz, hecho, btn));
+      cont.appendChild(btn);
+      renderMath();
+    }
+
+    async function evaluar(quiz, hecho, btn) {
+      let pts = 0, maxPts = 0, ok = 0;
+      quiz.preguntas.forEach((p, i) => {
+        maxPts += p.puntos;
+        const sel = document.querySelector('input[name="preg-' + i + '"]:checked');
+        const exp = document.getElementById("exp-" + i);
+        exp.classList.remove("hidden");
+        if (sel && Number(sel.value) === p.correcta) {
+          pts += p.puntos;
+          ok++;
+          exp.textContent = "✓ ¡Correcto! (+" + p.puntos + " pts) — " + p.explicacion;
+        } else {
+          exp.textContent = "✗ Incorrecta (0 pts) — " + p.explicacion;
+        }
+      });
+
+      btn.disabled = true;
+      btn.classList.add("opacity-50");
+      const pct = Math.round((ok / quiz.preguntas.length) * 100);
+      const box = document.getElementById("result-box");
+      const diag = document.getElementById("result-diagnosis");
+      box.classList.remove("hidden");
+      document.getElementById("result-score").textContent = "Acertaste " + ok + " de " + quiz.preguntas.length + " (" + pts + " / " + maxPts + " pts)";
+
+      if (pct >= 75) {
+        diag.textContent = "🚀 ¡Vas muy bien encaminado! Dominas los conceptos clave de hoy.";
+        diag.className = "text-sm px-4 py-2 rounded-lg inline-block font-medium bg-emerald-900/80 text-emerald-200";
+      } else if (pct >= 50) {
+        diag.textContent = "📈 Vas por buen camino, pero conviene repasar los tips de hoy.";
+        diag.className = "text-sm px-4 py-2 rounded-lg inline-block font-medium bg-amber-900/80 text-amber-200";
+      } else {
+        diag.textContent = "⚠️ Atención: necesitas dedicarle un rato más a este tema antes de avanzar.";
+        diag.className = "text-sm px-4 py-2 rounded-lg inline-block font-medium bg-rose-900/80 text-rose-200";
+      }
+
+      if (!hecho) {
+        userData.puntos += pts;
+        userData.diasCompletados.push(quiz.dia);
+        await setDoc(doc(db, "estudiantes", currentUser), userData);
+        actualizarProgreso();
+        await actualizarRanking();
+      }
+      renderMath();
+    }
+
+    async function actualizarRanking() {
+      const snap = await getDocs(query(collection(db, "estudiantes"), orderBy("puntos", "desc")));
+      const lista = [];
+      snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+      const tbody = document.getElementById("leaderboard-body");
+      tbody.innerHTML = "";
+
+      lista.forEach((est, idx) => {
+        const cat = calcularCategoria(idx, lista.length, est.puntos);
+        if (est.id === currentUser) {
+          const b = document.getElementById("display-category");
+          b.textContent = cat.nombre;
+          b.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold " + cat.color;
+        }
+        const tr = document.createElement("tr");
+        if (est.id === currentUser) tr.className = "bg-indigo-950/50 font-bold";
+
+        const tdPos = tr.insertCell();
+        tdPos.className = "py-2.5 px-2 text-slate-400";
+        tdPos.textContent = idx + 1;
+
+        const tdNom = tr.insertCell();
+        tdNom.className = "py-2.5 px-2 text-white";
+        tdNom.textContent = est.nombre + (est.id === currentUser ? " (Tú)" : "");
+
+        const tdCat = tr.insertCell();
+        tdCat.className = "py-2.5 px-2";
+        const badge = document.createElement("span");
+        badge.className = "px-2 py-0.5 rounded-full text-xs font-bold " + cat.color;
+        badge.textContent = cat.nombre;
+        tdCat.appendChild(badge);
+
+        const tdPts = tr.insertCell();
+        tdPts.className = "py-2.5 px-2 text-right text-amber-400 font-semibold";
+        tdPts.textContent = est.puntos;
+
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
